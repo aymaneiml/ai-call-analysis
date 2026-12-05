@@ -1,0 +1,35 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Tests et outils
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Angular / Node.js
+node_modules/
+dist/
+.angular/
+
+# IDE
+.idea/
+.vscode/
+
+# Système
+.DS_Store
+Thumbs.db
