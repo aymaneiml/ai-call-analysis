@@ -14,30 +14,6 @@ r2_client = boto3.client(
 )
 
 
-<<<<<<< HEAD
-=======
-def upload_audio(
-    file_path: str,
-    storage_key: str,
-    content_type: str = "audio/mpeg"
-):
-    """
-    Upload an audio file to Cloudflare R2.
-    """
-
-    r2_client.upload_file(
-        Filename=file_path,
-        Bucket=settings.R2_BUCKET_NAME,
-        Key=storage_key,
-        ExtraArgs={
-            "ContentType": content_type
-        }
-    )
-
-    return storage_key
-
->>>>>>> f9ad14b0f656e81d3d82777501845d97a3e6f1cc
-
 
 """
 Generate a temporary URL to access an audio file.

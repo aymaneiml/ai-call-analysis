@@ -2,10 +2,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-<<<<<<< HEAD
-=======
 from app.api.routes import assemblyai, gemini, storage
->>>>>>> f9ad14b0f656e81d3d82777501845d97a3e6f1cc
 from app.db.session import get_db
 from app.api.routes import calls
 
@@ -18,8 +15,6 @@ app = FastAPI(
 app.include_router(assemblyai.router)
 app.include_router(gemini.router)
 app.include_router(storage.router)
-
-app.include_router(calls.router)
 
 app.include_router(calls.router)
 
