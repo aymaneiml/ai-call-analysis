@@ -1,0 +1,101 @@
+services:
+  # ==========================================
+  # 1. Base de données PostgreSQL
+  # ==========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai_call_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_call_analysis
+    ports:
+      - "5432:5432"
+    volumes:
+      # Sauvegarde les données même si le conteneur est supprimé
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_call_analysis"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # 2. Redis (Broker & Résultats Celery)
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: ai_call_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # 3. Backend FastAPI
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai_call_backend
+    # Charge vos clés API (AssemblyAI, Gemini, R2) depuis backend/.env
+    env_file:
+      - ./backend/.env
+    environment:
+      # On surcharge DATABASE_URL et REDIS_URL pour pointer vers les noms des services Docker
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/ai_call_analysis
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Applique les migrations Alembic puis démarre le serveur FastAPI
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  # ==========================================
+  # 4. Worker Celery (traitement asynchrone)
+  # ==========================================
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai_call_celery
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/ai_call_analysis
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    # Sous Linux (Docker), Celery utilise le pool par défaut (pas besoin de --pool=solo)
+    command: celery -A app.tasks.celery_app:celery_app worker --loglevel=info
+
+  # ==========================================
+  # 5. Frontend Angular servi par Nginx
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai_call_frontend
+    ports:
+      # Accessible sur http://localhost:4200 dans votre navigateur
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
