@@ -1,0 +1,78 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Liste des appels</h1>
+      <p class="page-subtitle">Consultez et filtrez l'ensemble des appels enregistrés</p>
+    </div>
+
+    <div class="page-actions">
+      <button type="button" class="btn btn--secondary" (click)="loadCalls()">
+        <lucide-icon [img]="refreshIcon" [size]="16"></lucide-icon>
+        <span>Actualiser</span>
+      </button>
+      <a routerLink="/upload" class="btn btn--primary">
+        <lucide-icon [img]="uploadIcon" [size]="16"></lucide-icon>
+        <span>Importer un appel</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card filters-card">
+    <div class="search-field">
+      <lucide-icon [img]="searchIcon" [size]="16" class="search-field__icon"></lucide-icon>
+      <input
+        type="text"
+        class="input"
+        placeholder="Rechercher par nom de fichier..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+      />
+    </div>
+
+    <select
+      class="select"
+      aria-label="Filtrer par statut"
+      [ngModel]="selectedStatus()"
+      (ngModelChange)="selectedStatus.set($event)"
+    >
+      <option value="ALL">Tous les statuts</option>
+      <option value="PENDING">En attente</option>
+      <option value="PROCESSING">En cours</option>
+      <option value="COMPLETED">Terminé</option>
+      <option value="FAILED">Échoué</option>
+    </select>
+  </div>
+
+  @if (isLoading()) {
+    <div class="card">
+      <app-loading message="Chargement des appels..." />
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert--error">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn--secondary btn--sm" (click)="loadCalls()">
+        Réessayer
+      </button>
+    </div>
+  } @else if (calls().length === 0) {
+    <div class="card empty-state">
+      <p>Aucun appel n'a encore été importé.</p>
+      <a routerLink="/upload" class="btn btn--primary">Importer un premier appel</a>
+    </div>
+  } @else if (filteredCalls().length === 0) {
+    <div class="card empty-state">
+      <p>Aucun appel ne correspond à votre recherche.</p>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        (click)="searchTerm.set(''); selectedStatus.set('ALL')"
+      >
+        Réinitialiser les filtres
+      </button>
+    </div>
+  } @else {
+    <div class="card card--table">
+      <app-call-table [calls]="filteredCalls()" />
+    </div>
+  }
+</section>

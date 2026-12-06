@@ -1,0 +1,83 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Importer un appel audio</h1>
+      <p class="page-subtitle">
+        Sélectionnez un enregistrement pour lancer la transcription et l'analyse IA
+      </p>
+    </div>
+    <a routerLink="/calls" class="btn btn--secondary">Retour aux appels</a>
+  </div>
+
+  <div class="card upload-card">
+    @if (errorMessage()) {
+      <div class="alert alert--error">{{ errorMessage() }}</div>
+    }
+
+    @if (successMessage()) {
+      <div class="alert alert--success">{{ successMessage() }}</div>
+    }
+
+    @if (isUploading()) {
+      <app-loading message="Envoi du fichier audio vers le serveur..." />
+    } @else {
+      <label
+        class="dropzone"
+        for="audioFileInput"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop($event)"
+      >
+        <input
+          id="audioFileInput"
+          type="file"
+          [accept]="acceptAttribute"
+          class="dropzone__input"
+          (change)="onFileSelected($event)"
+        />
+        <div class="dropzone__icon">
+          <lucide-icon [img]="cloudIcon" [size]="30"></lucide-icon>
+        </div>
+        <p class="dropzone__title">
+          Cliquez pour choisir un fichier ou glissez-le ici
+        </p>
+        <p class="dropzone__hint">
+          Formats acceptés : MP3, WAV, M4A, OGG, WEBM, FLAC
+        </p>
+      </label>
+
+      @if (selectedFile(); as file) {
+        <div class="selected-file">
+          <div class="selected-file__info">
+            <lucide-icon [img]="fileIcon" [size]="22"></lucide-icon>
+            <div>
+              <p class="selected-file__name">{{ file.name }}</p>
+              <p class="selected-file__size">{{ formatFileSize(file.size) }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            aria-label="Supprimer le fichier sélectionné"
+            (click)="removeSelectedFile()"
+          >
+            <lucide-icon [img]="trashIcon" [size]="16"></lucide-icon>
+            <span>Supprimer</span>
+          </button>
+        </div>
+      }
+
+      <div class="upload-actions">
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="!selectedFile()"
+          (click)="upload()"
+        >
+          <lucide-icon [img]="uploadIcon" [size]="16"></lucide-icon>
+          <span>Lancer l'importation</span>
+        </button>
+      </div>
+    }
+  </div>
+</section>

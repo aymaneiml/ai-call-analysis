@@ -2,8 +2,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
 from app.db.session import get_db
+from app.api.routes import calls
 
 app = FastAPI(
     title="AI Call Analysis API",
@@ -11,6 +11,8 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
+app.include_router(calls.router)
 
 @app.get("/")
 def root():

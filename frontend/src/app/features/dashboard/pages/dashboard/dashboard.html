@@ -1,0 +1,90 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Tableau de bord</h1>
+      <p class="page-subtitle">Vue d'ensemble de vos appels audio et analyses IA</p>
+    </div>
+
+    <div class="page-actions">
+      <button type="button" class="btn btn--secondary" (click)="loadCalls()">
+        <lucide-icon [img]="refreshIcon" [size]="16"></lucide-icon>
+        <span>Actualiser</span>
+      </button>
+      <a routerLink="/upload" class="btn btn--primary">
+        <lucide-icon [img]="uploadIcon" [size]="16"></lucide-icon>
+        <span>Importer un nouvel appel</span>
+      </a>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="card">
+      <app-loading message="Chargement des statistiques..." />
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert--error">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn--secondary btn--sm" (click)="loadCalls()">
+        Réessayer
+      </button>
+    </div>
+  } @else {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card__icon stat-card__icon--blue">
+          <lucide-icon [img]="phoneIcon" [size]="20"></lucide-icon>
+        </div>
+        <div>
+          <span class="stat-card__label">Total des appels</span>
+          <strong class="stat-card__value">{{ totalCalls() }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card__icon stat-card__icon--green">
+          <lucide-icon [img]="checkIcon" [size]="20"></lucide-icon>
+        </div>
+        <div>
+          <span class="stat-card__label">Appels terminés</span>
+          <strong class="stat-card__value">{{ completedCalls() }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card__icon stat-card__icon--amber">
+          <lucide-icon [img]="clockIcon" [size]="20"></lucide-icon>
+        </div>
+        <div>
+          <span class="stat-card__label">En traitement</span>
+          <strong class="stat-card__value">{{ processingCalls() }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card__icon stat-card__icon--red">
+          <lucide-icon [img]="alertIcon" [size]="20"></lucide-icon>
+        </div>
+        <div>
+          <span class="stat-card__label">Appels échoués</span>
+          <strong class="stat-card__value">{{ failedCalls() }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card--table">
+      <div class="section-header">
+        <h2>Derniers appels</h2>
+        <a routerLink="/calls" class="link-all">Voir tous les appels</a>
+      </div>
+
+      @if (recentCalls().length === 0) {
+        <div class="empty-state">
+          <p>Aucun appel enregistré pour le moment.</p>
+          <a routerLink="/upload" class="btn btn--primary">Importer votre premier appel</a>
+        </div>
+      } @else {
+        <app-call-table [calls]="recentCalls()" />
+      }
+    </div>
+  }
+</section>

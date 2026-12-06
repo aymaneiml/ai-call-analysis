@@ -1,0 +1,46 @@
+<div class="card">
+  <div class="card__header">
+    <div class="card__title-group">
+      <lucide-icon [img]="fileTextIcon" [size]="18"></lucide-icon>
+      <h2>Transcription</h2>
+    </div>
+
+    @if (transcription()?.provider) {
+      <span class="provider-tag">Fournisseur : {{ transcription()?.provider }}</span>
+    }
+  </div>
+
+  @if (!transcription()) {
+    <p class="empty-note">Aucune transcription disponible pour cet appel.</p>
+  } @else {
+    <div class="full-text-block">
+      <h3>Texte complet</h3>
+      <p class="full-text">{{ transcription()!.full_text }}</p>
+    </div>
+
+    <div class="segments-block">
+      <div class="segments-block__header">
+        <lucide-icon [img]="segmentIcon" [size]="16"></lucide-icon>
+        <h3>Segments détaillés ({{ transcription()!.segments.length }})</h3>
+      </div>
+
+      @if (transcription()!.segments.length === 0) {
+        <p class="empty-note">Aucun segment détaillé n'a été généré.</p>
+      } @else {
+        <div class="segments-list">
+          @for (segment of transcription()!.segments; track $index) {
+            <div class="segment-item">
+              <div class="segment-item__meta">
+                <span class="segment-item__speaker">{{ getSpeakerName(segment.speaker_id) }}</span>
+                <span class="segment-item__time">
+                  {{ formatTimestamp(segment.start_time) }} — {{ formatTimestamp(segment.end_time) }}
+                </span>
+              </div>
+              <p class="segment-item__text">{{ segment.text }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

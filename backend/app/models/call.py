@@ -1,6 +1,7 @@
 
 from datetime import datetime
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     String,
@@ -10,14 +11,15 @@ from sqlalchemy import (
     Enum as SQLAlchemyEnum,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from typing import TYPE_CHECKING
+
 from app.db.session import Base
 
 if TYPE_CHECKING:
     from app.models.user import User
-    from app.models.transcription import Transcript
+    from app.models.transcription import Transcription
     from app.models.speaker import Speaker
     from app.models.call_analysis import CallAnalysis
+
 
 class CallStatus(str, Enum):
     PENDING = "PENDING"
@@ -29,10 +31,7 @@ class CallStatus(str, Enum):
 class Call(Base):
     __tablename__ = "calls"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-        index=True
-    )
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"),
@@ -41,18 +40,15 @@ class Call(Base):
     )
 
     original_filename: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False
+        String(255), nullable=False
     )
 
     storage_key: Mapped[str] = mapped_column(
-        String(500),
-        nullable=False
+        String(500), nullable=False
     )
 
     content_type: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False
+        String(100), nullable=False
     )
 
     status: Mapped[CallStatus] = mapped_column(
@@ -62,13 +58,11 @@ class Call(Base):
     )
 
     duration_seconds: Mapped[int | None] = mapped_column(
-        Integer,
-        nullable=True
+        Integer, nullable=True
     )
 
     language: Mapped[str | None] = mapped_column(
-        String(50),
-        nullable=True
+        String(50), nullable=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
@@ -81,13 +75,14 @@ class Call(Base):
         back_populates="calls"
     )
 
-    transcript: Mapped["Transcript | None"] = relationship(
+    transcription: Mapped["Transcription | None"] = relationship(
         back_populates="call",
         uselist=False,
         cascade="all, delete-orphan"
     )
 
     speakers: Mapped[list["Speaker"]] = relationship(
+        back_populates="call",
         cascade="all, delete-orphan"
     )
 

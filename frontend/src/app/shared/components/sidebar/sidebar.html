@@ -1,0 +1,59 @@
+@if (isOpen()) {
+  <div class="sidebar-backdrop" (click)="closeMenu.emit()"></div>
+}
+
+<aside class="sidebar" [class.sidebar--open]="isOpen()">
+  <div class="sidebar__brand">
+    <div class="sidebar__logo">
+      <lucide-icon [img]="logoIcon" [size]="22"></lucide-icon>
+    </div>
+    <div class="sidebar__brand-text">
+      <span class="sidebar__title">AI Call Analysis</span>
+      <span class="sidebar__subtitle">Analyse audio IA</span>
+    </div>
+    <button
+      type="button"
+      class="sidebar__close-btn"
+      aria-label="Fermer le menu"
+      (click)="closeMenu.emit()"
+    >
+      <lucide-icon [img]="closeIcon" [size]="20"></lucide-icon>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Navigation principale">
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="sidebar__link--active"
+      class="sidebar__link"
+      (click)="onNavigate()"
+    >
+      <lucide-icon [img]="dashboardIcon" [size]="18"></lucide-icon>
+      <span>Dashboard</span>
+    </a>
+
+    <a
+      routerLink="/calls"
+      routerLinkActive="sidebar__link--active"
+      class="sidebar__link"
+      (click)="onNavigate()"
+    >
+      <lucide-icon [img]="callsIcon" [size]="18"></lucide-icon>
+      <span>Calls</span>
+    </a>
+
+    <a
+      routerLink="/upload"
+      routerLinkActive="sidebar__link--active"
+      class="sidebar__link"
+      (click)="onNavigate()"
+    >
+      <lucide-icon [img]="uploadIcon" [size]="18"></lucide-icon>
+      <span>Upload Audio</span>
+    </a>
+  </nav>
+
+  <div class="sidebar__footer">
+    <p class="sidebar__version">Version 1.0</p>
+  </div>
+</aside>

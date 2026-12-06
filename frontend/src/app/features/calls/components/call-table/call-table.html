@@ -1,0 +1,35 @@
+<div class="table-wrapper">
+  <table class="call-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nom du fichier</th>
+        <th>Date de création</th>
+        <th>Durée</th>
+        <th>Langue</th>
+        <th>Statut</th>
+        <th class="text-right">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (call of calls(); track call.id) {
+        <tr>
+          <td class="cell-id">#{{ call.id }}</td>
+          <td class="cell-filename">{{ getFilename(call) }}</td>
+          <td>{{ call.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ formatDuration(call.duration_seconds) }}</td>
+          <td>{{ call.language ? call.language.toUpperCase() : '—' }}</td>
+          <td>
+            <app-status-badge [status]="call.status" />
+          </td>
+          <td class="text-right">
+            <a [routerLink]="['/calls', call.id]" class="btn btn--ghost btn--sm">
+              <lucide-icon [img]="eyeIcon" [size]="15"></lucide-icon>
+              <span>Détails</span>
+            </a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

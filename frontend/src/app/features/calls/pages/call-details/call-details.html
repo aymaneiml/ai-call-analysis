@@ -1,0 +1,115 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <a routerLink="/calls" class="back-link">
+        <lucide-icon [img]="backIcon" [size]="15"></lucide-icon>
+        <span>Retour à la liste des appels</span>
+      </a>
+      <h1 class="page-title">
+        @if (call(); as c) {
+          {{ c.filename }}
+        } @else {
+          Détails de l'appel
+        }
+      </h1>
+    </div>
+
+    <button type="button" class="btn btn--secondary" (click)="loadCallDetails()">
+      <lucide-icon [img]="refreshIcon" [size]="16"></lucide-icon>
+      <span>Actualiser</span>
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="card">
+      <app-loading message="Chargement des détails de l'appel..." />
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert--error">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn--secondary btn--sm" (click)="loadCallDetails()">
+        Réessayer
+      </button>
+    </div>
+  } @else if (call(); as c) {
+    @if (c.status === 'PENDING' || c.status === 'PROCESSING') {
+      <div class="alert alert--info">
+        <span>
+          Traitement en cours ({{ c.status === 'PENDING' ? 'en attente' : 'analyse audio' }}).
+          Actualisation automatique toutes les 5 secondes...
+        </span>
+      </div>
+    } @else if (c.status === 'FAILED') {
+      <div class="alert alert--error">
+        <span>Le traitement de cet appel a échoué.</span>
+      </div>
+    }
+
+    <div class="card info-card">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-item__label">Statut</span>
+          <app-status-badge [status]="c.status" />
+        </div>
+
+        <div class="info-item">
+          <span class="info-item__label">Date de création</span>
+          <span class="info-item__value">{{ c.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-item__label">
+            <lucide-icon [img]="clockIcon" [size]="14"></lucide-icon>
+            Durée
+          </span>
+          <span class="info-item__value">{{ formatDuration(c.duration_seconds) }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-item__label">
+            <lucide-icon [img]="globeIcon" [size]="14"></lucide-icon>
+            Langue
+          </span>
+          <span class="info-item__value">{{ c.language ? c.language.toUpperCase() : '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card speakers-card">
+      <div class="speakers-header">
+        <lucide-icon [img]="usersIcon" [size]="18"></lucide-icon>
+        <h2>Interlocuteurs ({{ c.speakers.length }})</h2>
+      </div>
+
+      @if (c.speakers.length === 0) {
+        <p class="empty-note">Aucun interlocuteur identifié pour le moment.</p>
+      } @else {
+        <div class="speakers-list">
+          @for (speaker of c.speakers; track speaker.id) {
+            <div class="speaker-chip">
+              <span class="speaker-chip__badge">{{ speaker.label }}</span>
+              <span>{{ speaker.display_name || 'Interlocuteur ' + speaker.label }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (c.status === 'COMPLETED') {
+      <div class="details-grid">
+        <app-transcription-viewer
+          [transcription]="c.transcription"
+          [speakers]="c.speakers"
+        />
+
+        <app-analysis-card [analysis]="c.analysis" />
+      </div>
+    } @else if (c.status === 'PENDING' || c.status === 'PROCESSING') {
+      <div class="card">
+        <app-loading
+          message="La transcription et l'analyse IA seront affichées automatiquement dès la fin du traitement."
+        />
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,71 @@
+<div class="card">
+  <div class="card__header">
+    <div class="card__title-group">
+      <lucide-icon [img]="sparklesIcon" [size]="18"></lucide-icon>
+      <h2>Analyse IA</h2>
+    </div>
+  </div>
+
+  @if (!analysis()) {
+    <p class="empty-note">Aucune analyse IA disponible pour cet appel.</p>
+  } @else {
+    <div class="sentiment-row">
+      <div class="sentiment-box">
+        <span class="label">Sentiment global</span>
+        <span class="sentiment-badge" [class]="getSentimentClass(analysis()!.sentiment)">
+          {{ analysis()!.sentiment || 'Non déterminé' }}
+        </span>
+      </div>
+
+      <div class="sentiment-box">
+        <span class="label">Score de sentiment</span>
+        <span class="score-value">
+          @if (analysis()!.sentiment_score !== null) {
+            {{ analysis()!.sentiment_score | number: '1.2-2' }}
+          } @else {
+            —
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="analysis-section">
+      <h3>Résumé</h3>
+      <p class="summary-text">{{ analysis()!.summary || 'Aucun résumé généré.' }}</p>
+    </div>
+
+    <div class="analysis-section">
+      <div class="section-label">
+        <lucide-icon [img]="tagIcon" [size]="15"></lucide-icon>
+        <h3>Sujets principaux</h3>
+      </div>
+
+      @if (topics.length === 0) {
+        <p class="empty-note">Aucun sujet identifié.</p>
+      } @else {
+        <div class="topics-list">
+          @for (topic of topics; track $index) {
+            <span class="topic-chip">{{ topic }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="analysis-section">
+      <div class="section-label">
+        <lucide-icon [img]="checkIcon" [size]="15"></lucide-icon>
+        <h3>Actions à effectuer</h3>
+      </div>
+
+      @if (actionItems.length === 0) {
+        <p class="empty-note">Aucune action à effectuer détectée.</p>
+      } @else {
+        <ul class="actions-list">
+          @for (item of actionItems; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

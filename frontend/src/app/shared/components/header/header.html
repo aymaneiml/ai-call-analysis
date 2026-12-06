@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="topbar__left">
+    <button
+      type="button"
+      class="topbar__menu-btn"
+      aria-label="Ouvrir le menu"
+      (click)="toggleMenu.emit()"
+    >
+      <lucide-icon [img]="menuIcon" [size]="20"></lucide-icon>
+    </button>
+
+    <div>
+      <h1 class="topbar__title">Plateforme d'analyse d'appels</h1>
+      <p class="topbar__subtitle">Transcription automatique &amp; insights IA</p>
+    </div>
+  </div>
+
+  <a routerLink="/upload" class="btn btn--primary">
+    <lucide-icon [img]="uploadIcon" [size]="16"></lucide-icon>
+    <span>Importer un appel</span>
+  </a>
+</header>
