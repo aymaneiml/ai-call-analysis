@@ -79,3 +79,61 @@ jobs:
       - name: Build Angular
         run: npm run build
 
+  
+  # Publication des images Docker sur GitHub Container Registry
+  docker-publish:
+    name: Build and Push Docker Images
+    runs-on: ubuntu-latest
+
+    # Attendre la réussite des deux vérifications CI
+    needs:
+      - backend-ci
+      - frontend-ci
+
+    # Publier uniquement lors d'un push sur main, jamais sur une PR
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    # Autoriser GitHub Actions à publier les packages
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      # 1. Récupérer le code source
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Préparer Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 3. Connexion à GitHub Container Registry
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 4. Construire et publier l'image Backend
+      - name: Build and Push Backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/aymaneiml/ai-call-analysis-backend:latest
+            ghcr.io/aymaneiml/ai-call-analysis-backend:${{ github.sha }}
+
+      # 5. Construire et publier l'image Frontend
+      - name: Build and Push Frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ghcr.io/aymaneiml/ai-call-analysis-frontend:latest
+            ghcr.io/aymaneiml/ai-call-analysis-frontend:${{ github.sha }}
+
+
