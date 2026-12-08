@@ -30,6 +30,9 @@ dist/
 .idea/
 .vscode/
 
+# Analyse d'architecture générée
+.github/modernize/rearchitecture/artifacts/
+
 # Système
 .DS_Store
 Thumbs.db
